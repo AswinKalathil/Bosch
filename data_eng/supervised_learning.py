@@ -1,6 +1,5 @@
-# supervised learning
-# regression and classification
-# regression predicts numerical values
+# Supervised Learning
+# Regression predicts numerical values (continuous output)
 
 import pandas as pd                 # pip install pandas
 import numpy as np                  # pip install numpy
@@ -8,47 +7,76 @@ import matplotlib.pyplot as plt     # pip install matplotlib
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 
+# -------------------------------------------------
 # Load dataset
-data = pd.read_csv('sl.csv')
+# -------------------------------------------------
+data = pd.read_csv("sl.csv")
 
-# data frame is similar to RDBMS Table , stored in memory with rows and columns
-print(data.head())    # prints top 5 records
-print(data.shape)     # prints no of rows and columns
+# Data overview
+print("First 5 records:")
+print(data.head())
+print("\nDataset shape (rows, columns):")
+print(data.shape)
 
-# Independent and dependent variables
-x = data[['GPA']]   # X is independent variable
-y = data[['SAT']]   # y is dependent variable
+# -------------------------------------------------
+# Independent (X) and Dependent (y) variables
+# Predicting GPA based on SAT score
+# -------------------------------------------------
+X = data[["SAT"]]    # Independent variable
+y = data[["GPA"]]    # Dependent variable
 
-# Split data
-x_train, x_test, y_train, y_test = train_test_split(
-    x, y, test_size=0.2, random_state=0
+# -------------------------------------------------
+# Split data into training and testing sets
+# -------------------------------------------------
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=0
 )
 
-# Train model
+# -------------------------------------------------
+# Train Linear Regression model
+# -------------------------------------------------
 model = LinearRegression()
-model.fit(x_train, y_train)
+model.fit(X_train, y_train)
 
+# -------------------------------------------------
 # Predictions
-y_pred = model.predict(x_test)
-x_pred = model.predict(x_train)
+# -------------------------------------------------
+y_train_pred = model.predict(X_train)
+y_test_pred = model.predict(X_test)
 
+# -------------------------------------------------
 # Visualizing the Training set results
-plt.scatter(x_train, y_train, color="blue")
-plt.plot(x_train, x_pred, color="red")
-plt.title("SAT vs GPA (Training Dataset)")
-plt.xlabel("SAT SCORE")
+# -------------------------------------------------
+plt.scatter(X_train, y_train, color="blue")
+plt.plot(X_train, y_train_pred, color="red")
+plt.title("GPA vs SAT (Training Dataset)")
+plt.xlabel("SAT Score")
 plt.ylabel("GPA")
-plt.savefig("train_plot.png")   # ✅ Save instead of show
+plt.savefig("train_plot.png")   # Save plot
 plt.close()
 
+# -------------------------------------------------
 # Visualizing the Test set results
-plt.scatter(x_test, y_test, color="blue")
-plt.plot(x_test, y_pred, color="red")
-plt.title("SAT vs GPA (Test Dataset)")
-plt.xlabel("SAT")
+# -------------------------------------------------
+plt.scatter(X_test, y_test, color="blue")
+plt.plot(X_test, y_test_pred, color="red")
+plt.title("GPA vs SAT (Test Dataset)")
+plt.xlabel("SAT Score")
 plt.ylabel("GPA")
-plt.savefig("test_plot.png")    # ✅ Save instead of show
+plt.savefig("test_plot.png")    # Save plot
 plt.close()
 
-# Model accuracy (R^2 score)
-print("Model Accuracy:", model.score(x_test, y_test))
+# -------------------------------------------------
+# Model evaluation
+# -------------------------------------------------
+r2_score = model.score(X_test, y_test)
+print("\nModel Accuracy (R² score):", r2_score)
+
+# -------------------------------------------------
+# Model parameters
+# -------------------------------------------------
+print("\nModel Equation:")
+print(f"GPA = {model.coef_[0][0]:.4f} * SAT + {model.intercept_[0]:.4f}")
